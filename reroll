@@ -1,0 +1,36 @@
+-- Grow A Garden - AntiBee Egg Auto Reroll Script
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+
+local eggFolder = ReplicatedStorage:FindFirstChild("EggModule") or ReplicatedStorage:FindFirstChild("Eggs") or ReplicatedStorage
+local remote = eggFolder:FindFirstChildWhichIsA("RemoteFunction", true) or eggFolder:FindFirstChildWhichIsA("BindableFunction", true)
+
+if not remote then
+    warn("❌ Could not find egg reroll remote. Script may be patched or obfuscated.")
+    return
+end
+
+local function rerollAntiBee()
+    while true do
+        local success, result = pcall(function()
+            return remote:InvokeServer({
+                eggType = "AntiBee",
+                reroll = true
+            })
+        end)
+
+        if success and typeof(result) == "table" and result.pet then
+            print("🎲 Hatched:", result.pet)
+            if result.pet == "Butterfly" then
+                warn("🎉 Got a Butterfly! Stopping reroll.")
+                break
+            end
+        else
+            warn("⚠️ Failed to reroll or unknown response.")
+        end
+
+        task.wait(1)
+    end
+end
+
+rerollAntiBee()
